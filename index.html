@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>作品展示</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== 顶部导航 ===== -->
+  <header class="header">
+    <h1>📷 我的作品</h1>
+    <p>记录光影 · 分享瞬间</p>
+  </header>
+
+  <!-- ===== 照片网格 ===== -->
+  <main class="gallery" id="gallery"></main>
+
+  <!-- ===== 灯箱（点击放大） ===== -->
+  <div class="lightbox" id="lightbox">
+    <span class="lightbox-close" id="lightboxClose">&times;</span>
+    <img class="lightbox-img" id="lightboxImg" src="" alt="">
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <!-- ===== 收款区 ===== -->
+  <section class="donate" id="donate">
+    <h2>☕ 喜欢我的作品？</h2>
+    <p>扫码支持，感谢每一份鼓励</p>
+    <div class="qr-wrapper">
+      <img
+        class="qr-code"
+        id="qrCode"
+        src="photos/qrcode.jpg"
+        alt="微信收款码"
+        onerror="this.style.display='none'; document.getElementById('qrPlaceholder').style.display='flex'"
+      >
+      <div class="qr-placeholder" id="qrPlaceholder" style="display:none">
+        <p>📱 请将收款码图片命名为<br><code>qrcode.jpg</code><br>放入 <code>photos</code> 文件夹</p>
+      </div>
+    </div>
+    <p class="donate-hint">微信 / 支付宝扫码支付</p>
+  </section>
+
+  <!-- ===== 页脚 ===== -->
+  <footer class="footer">
+    <p>&copy; 2026 作品展示 · Powered by Vercel</p>
+  </footer>
+
+  <script>
+    // ============================================================
+    // 🖼️ 照片列表 —— 在这里添加你的照片
+    // 每张照片格式：{ src: "路径", caption: "标题" }
+    // 把你的照片放进 photos/ 文件夹，然后在这里列出文件名
+    // ============================================================
+    const photos = [
+      // 👇 把下面的示例替换成你自己的照片路径
+      { src: "photos/01.jpg", caption: "示例作品 01" },
+      { src: "photos/02.jpg", caption: "示例作品 02" },
+      { src: "photos/03.jpg", caption: "示例作品 03" },
+      { src: "photos/04.jpg", caption: "示例作品 04" },
+      { src: "photos/05.jpg", caption: "示例作品 05" },
+      { src: "photos/06.jpg", caption: "示例作品 06" },
+      // ... 继续添加，没有数量上限
+    ];
+
+    // ============================================================
+    // 渲染照片网格
+    // ============================================================
+    const gallery = document.getElementById("gallery");
+
+    photos.forEach((photo, index) => {
+      const card = document.createElement("div");
+      card.className = "photo-card";
+
+      const img = document.createElement("img");
+      img.src = photo.src;
+      img.alt = photo.caption;
+      img.loading = "lazy";
+      img.onerror = function () {
+        this.src = "data:image/svg+xml," + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" fill="%23ddd">' +
+          '<rect width="400" height="300"/><text x="50%" y="50%" text-anchor="middle" dy=".3em" font-size="18" fill="%23999">图片加载失败</text></svg>'
+        );
+      };
+
+      const caption = document.createElement("div");
+      caption.className = "photo-caption";
+      caption.textContent = photo.caption;
+
+      card.appendChild(img);
+      card.appendChild(caption);
+
+      card.addEventListener("click", () => openLightbox(index));
+
+      gallery.appendChild(card);
+    });
+
+    // ============================================================
+    // 灯箱逻辑
+    // ============================================================
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxCaption = document.getElementById("lightboxCaption");
+    const lightboxClose = document.getElementById("lightboxClose");
+
+    let currentIndex = 0;
+
+    function openLightbox(index) {
+      currentIndex = index;
+      const photo = photos[index];
+      lightboxImg.src = photo.src;
+      lightboxCaption.textContent = photo.caption;
+      lightbox.classList.add("active");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+
+    lightboxClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    // 键盘控制
+    document.addEventListener("keydown", (e) => {
+      if (!lightbox.classList.contains("active")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") {
+        currentIndex = (currentIndex - 1 + photos.length) % photos.length;
+        const p = photos[currentIndex];
+        lightboxImg.src = p.src;
+        lightboxCaption.textContent = p.caption;
+      }
+      if (e.key === "ArrowRight") {
+        currentIndex = (currentIndex + 1) % photos.length;
+        const p = photos[currentIndex];
+        lightboxImg.src = p.src;
+        lightboxCaption.textContent = p.caption;
+      }
+    });
+  </script>
+
+</body>
+</html>
